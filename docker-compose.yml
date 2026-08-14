@@ -1,0 +1,68 @@
+# named network 'backend' is marked as "external" (used by service 'postgres'), so either remove "external" from network definition or it needs to be created using: docker network create -d bridge backend
+# named volume 'postgres-data' is marked as "external" (used by service 'postgres'), so either remove "external" from volume definition or it needs to be created using: docker volume create postgres-data
+
+# named network 'backend' is marked as "external" (used by service 'redis'), so either remove "external" from network definition or it needs to be created using: docker network create -d bridge backend
+
+# named network 'backend' is marked as "external" (used by service 'worker'), so either remove "external" from network definition or it needs to be created using: docker network create -d bridge backend
+
+# named network 'backend,frontend' is marked as "external" (used by service 'result'), so either remove "external" from network definition or it needs to be created using: docker network create -d bridge backend,frontend
+# named volume 'result_data' is marked as "external" (used by service 'result'), so either remove "external" from volume definition or it needs to be created using: docker volume create result_data
+
+# named network 'backend,frontend' is marked as "external" (used by service 'vote'), so either remove "external" from network definition or it needs to be created using: docker network create -d bridge backend,frontend
+# named volume 'vote_data' is marked as "external" (used by service 'vote'), so either remove "external" from volume definition or it needs to be created using: docker volume create vote_data
+name: <your project name>
+services:
+    postgres:
+        container_name: postgres
+        environment:
+            - POSTGRES_USER=postgres
+            - POSTGRES_PASSWORD=yourpassword
+        volumes:
+            - postgres-data:/var/lib/postgresql/data
+        networks:
+            - backend
+        image: postgres:latest
+    redis:
+        container_name: redis
+        networks:
+            - backend
+        image: redis:latest
+    worker:
+        container_name: worker
+        networks:
+            - backend
+        image: worker
+    result:
+        container_name: result
+        ports:
+            - 5001:80
+        networks:
+            - backend
+            - frontend
+        volumes:
+            - result_data:/app
+        image: result
+    vote:
+        container_name: vote
+        ports:
+            - 5000:80
+        networks:
+            - backend
+            - frontend
+        volumes:
+            - vote_data:/app
+        image: vote
+networks:
+    backend:
+        external: true
+        name: backend
+    frontend:
+        external: true
+        name: frontend
+volumes:
+    postgres-data:
+        name: postgres-data
+    result_data:
+        name: result_data
+    vote_data:
+        name: vote_data
